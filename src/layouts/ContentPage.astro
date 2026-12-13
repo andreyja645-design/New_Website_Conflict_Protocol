@@ -44,13 +44,14 @@ const counters = relatedGroups.find((g) => g.title.toLowerCase().includes("count
 const situations = relatedGroups.find((g) => g.title.toLowerCase().includes("situation"))?.links || [];
 const isTradingCard = Boolean(image?.includes("/cards/") || isPattern || isTechnique);
 const isHeroArtLayout = isSituation;
+const ogImage = isTradingCard ? undefined : image;
 ---
 
 <BaseLayout
   title={entry.data.title}
   description={description}
   canonical={path}
-  image={image}
+  image={ogImage}
   jsonLd={jsonLd}
   bodyClass={`content-page ${entry.collection}-page maya-tactical-page`}
 >
@@ -147,7 +148,7 @@ const isHeroArtLayout = isSituation;
                 <div class="intel-trap-row">
                   <span class="trap-badge">⚠️ COMBAT TRAP</span>
                   <p class="trap-desc">
-                    <strong>Do not J.A.D.E.</strong> (Justify, Argue, Defend, Explain). Overexplaining concedes FRAME to this pattern.
+                    <strong>Do not J.A.D.E.</strong> (Justify, Argue, Defend, Explain). Overexplaining hands leverage back to this pattern.
                   </p>
                 </div>
               </div>
@@ -968,27 +969,30 @@ const isHeroArtLayout = isSituation;
 </style>
 
 <script>
-  // Copy script handler for first response button
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll<HTMLButtonElement>('.dossier-copy-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const text = btn.getAttribute('data-script') || '';
-        if (!text) return;
+  const dossierCopyTimers = new WeakMap<HTMLButtonElement, number>();
 
-        try {
-          await navigator.clipboard.writeText(text);
-          const txtSpan = btn.querySelector('.copy-txt');
-          if (txtSpan) {
-            const original = txtSpan.textContent;
-            txtSpan.textContent = 'COPIED!';
-            setTimeout(() => {
-              txtSpan.textContent = original;
-            }, 1800);
-          }
-        } catch (e) {
-          console.error('Clipboard copy error:', e);
+  document.querySelectorAll<HTMLButtonElement>('.dossier-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-script') || '';
+      if (!text || !navigator.clipboard) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const txtSpan = btn.querySelector('.copy-txt');
+        if (txtSpan) {
+          const prevTimer = dossierCopyTimers.get(btn);
+          if (prevTimer) window.clearTimeout(prevTimer);
+
+          txtSpan.textContent = 'COPIED!';
+          const timer = window.setTimeout(() => {
+            txtSpan.textContent = 'Copy script';
+            dossierCopyTimers.delete(btn);
+          }, 1800);
+          dossierCopyTimers.set(btn, timer);
         }
-      });
+      } catch (e) {
+        console.error('Clipboard copy error:', e);
+      }
     });
   });
 </script>

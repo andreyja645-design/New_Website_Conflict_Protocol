@@ -49,20 +49,20 @@ const neutralCount = COMMUNICATION_STYLES.filter((s) => s.category === "neutral"
     </header>
 
     <!-- Filter Buttons -->
-    <div class="filter-bar" id="styleFilterBar">
-      <button class="filter-btn active" data-filter="all">
+    <div class="filter-bar" id="styleFilterBar" role="toolbar" aria-label="Filter communication styles">
+      <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
         <span class="filter-dot dot-all"></span>
         <span>All Styles ({COMMUNICATION_STYLES.length})</span>
       </button>
-      <button class="filter-btn" data-filter="constructive">
+      <button type="button" class="filter-btn" data-filter="constructive" aria-pressed="false">
         <span class="filter-dot dot-constructive"></span>
         <span>Constructive Mastery ({constructiveCount})</span>
       </button>
-      <button class="filter-btn" data-filter="trap">
+      <button type="button" class="filter-btn" data-filter="trap" aria-pressed="false">
         <span class="filter-dot dot-trap"></span>
         <span>Pressure Traps ({trapCount})</span>
       </button>
-      <button class="filter-btn" data-filter="neutral">
+      <button type="button" class="filter-btn" data-filter="neutral" aria-pressed="false">
         <span class="filter-dot dot-neutral"></span>
         <span>Neutral Baseline ({neutralCount})</span>
       </button>
@@ -158,8 +158,11 @@ const neutralCount = COMMUNICATION_STYLES.filter((s) => s.category === "neutral"
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
 
       const filter = btn.getAttribute('data-filter');
 

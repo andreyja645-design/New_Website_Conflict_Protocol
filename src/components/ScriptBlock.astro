@@ -222,30 +222,33 @@ const icon = isOpponent ? "🎯" : isTrap ? "⚠️" : "⚡";
 </style>
 
 <script>
-  // Add copy listener for interactive scripts
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll<HTMLButtonElement>('.script-copy-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const figure = btn.closest('.script-block-hud');
-        const quote = figure?.querySelector('.script-hud-quote')?.textContent?.trim() || '';
-        if (!quote) return;
+  const scriptCopyTimers = new WeakMap<HTMLButtonElement, number>();
 
-        try {
-          await navigator.clipboard.writeText(quote.replace(/^["'“”]|["'“”]$/g, ''));
-          const label = btn.querySelector('.copy-label');
-          if (label) {
-            const original = label.textContent;
-            label.textContent = 'COPIED!';
-            btn.classList.add('is-copied');
-            setTimeout(() => {
-              label.textContent = original;
-              btn.classList.remove('is-copied');
-            }, 1800);
-          }
-        } catch (e) {
-          console.error('Clipboard copy error:', e);
+  document.querySelectorAll<HTMLButtonElement>('.script-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const figure = btn.closest('.script-block-hud');
+      const quote = figure?.querySelector('.script-hud-quote')?.textContent?.trim() || '';
+      if (!quote || !navigator.clipboard) return;
+
+      try {
+        await navigator.clipboard.writeText(quote.replace(/^["'“”]|["'“”]$/g, ''));
+        const label = btn.querySelector('.copy-label');
+        if (label) {
+          const prevTimer = scriptCopyTimers.get(btn);
+          if (prevTimer) window.clearTimeout(prevTimer);
+
+          label.textContent = 'COPIED!';
+          btn.classList.add('is-copied');
+          const timer = window.setTimeout(() => {
+            label.textContent = 'COPY';
+            btn.classList.remove('is-copied');
+            scriptCopyTimers.delete(btn);
+          }, 1800);
+          scriptCopyTimers.set(btn, timer);
         }
-      });
+      } catch (e) {
+        console.error('Clipboard copy error:', e);
+      }
     });
   });
 </script>

@@ -41,7 +41,7 @@ import GameCTA from "../components/GameCTA.astro";
           </div>
 
           <div class="first-response-footer">
-            <button class="copy-script-btn" data-script="I need a second to answer that clearly." title="Copy to clipboard">
+            <button type="button" class="copy-script-btn" data-script="I need a second to answer that clearly." title="Copy to clipboard">
               <span class="btn-copy-icon">📋</span>
               <span class="btn-copy-label">COPY SCRIPT</span>
             </button>
@@ -343,7 +343,7 @@ import GameCTA from "../components/GameCTA.astro";
             <p class="line-explain">Asks for a pause without committing to an answer.</p>
           </div>
           <div class="line-action-col">
-            <button class="copy-script-btn" data-script="I need a second to answer that clearly.">
+            <button type="button" class="copy-script-btn" data-script="I need a second to answer that clearly.">
               <span class="btn-copy-icon">📋</span>
               <span class="btn-copy-label">COPY</span>
             </button>
@@ -361,7 +361,7 @@ import GameCTA from "../components/GameCTA.astro";
             <p class="line-explain">Puts a mandatory buffer between their request and your answer. Replaces the automatic 'yes'.</p>
           </div>
           <div class="line-action-col">
-            <button class="copy-script-btn" data-script="I need to check before I commit.">
+            <button type="button" class="copy-script-btn" data-script="I need to check before I commit.">
               <span class="btn-copy-icon">📋</span>
               <span class="btn-copy-label">COPY</span>
             </button>
@@ -379,7 +379,7 @@ import GameCTA from "../components/GameCTA.astro";
             <p class="line-explain">Draws a hard perimeter around aggressive ambushes in public meetings or hallway confrontations.</p>
           </div>
           <div class="line-action-col">
-            <button class="copy-script-btn" data-script="I am not answering this on the spot.">
+            <button type="button" class="copy-script-btn" data-script="I am not answering this on the spot.">
               <span class="btn-copy-icon">📋</span>
               <span class="btn-copy-label">COPY</span>
             </button>
@@ -397,7 +397,7 @@ import GameCTA from "../components/GameCTA.astro";
             <p class="line-explain">The golden undo button. You are allowed to take back a capitulation made under duress.</p>
           </div>
           <div class="line-action-col">
-            <button class="copy-script-btn" data-script="I answered too quickly. I need to revisit that.">
+            <button type="button" class="copy-script-btn" data-script="I answered too quickly. I need to revisit that.">
               <span class="btn-copy-icon">📋</span>
               <span class="btn-copy-label">COPY</span>
             </button>
@@ -415,7 +415,7 @@ import GameCTA from "../components/GameCTA.astro";
             <p class="line-explain">The ultimate pressure reversal. If they refuse to give you time, the automatic outcome is a decline.</p>
           </div>
           <div class="line-action-col">
-            <button class="copy-script-btn" data-script="If you need an answer right now, it is no for now.">
+            <button type="button" class="copy-script-btn" data-script="If you need an answer right now, it is no for now.">
               <span class="btn-copy-icon">📋</span>
               <span class="btn-copy-label">COPY</span>
             </button>
@@ -1218,32 +1218,40 @@ import GameCTA from "../components/GameCTA.astro";
 </style>
 
 <script>
-  // Copy script logic with instant visual feedback
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.copy-script-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const textToCopy = btn.getAttribute('data-script');
-        if (!textToCopy) return;
+  const startCopyTimers = new WeakMap<HTMLButtonElement, number>();
 
-        try {
-          await navigator.clipboard.writeText(textToCopy);
-          const originalLabel = btn.querySelector('.btn-copy-label');
-          if (originalLabel) {
-            const prevText = originalLabel.textContent;
-            originalLabel.textContent = 'COPIED ✓';
-            btn.style.borderColor = '#10b981';
-            btn.style.color = '#10b981';
+  document.querySelectorAll<HTMLButtonElement>('.copy-script-btn').forEach((btn) => {
+    const labelSpan = btn.querySelector('.btn-copy-label');
+    if (labelSpan && !btn.dataset.defaultLabel) {
+      btn.dataset.defaultLabel = labelSpan.textContent || 'COPY';
+    }
 
-            setTimeout(() => {
-              originalLabel.textContent = prevText;
-              btn.style.borderColor = '';
-              btn.style.color = '';
-            }, 1800);
-          }
-        } catch (err) {
-          console.error('Clipboard copy failed:', err);
+    btn.addEventListener('click', async () => {
+      const textToCopy = btn.getAttribute('data-script');
+      if (!textToCopy || !navigator.clipboard) return;
+
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        const label = btn.querySelector('.btn-copy-label');
+        if (label) {
+          const prevTimer = startCopyTimers.get(btn);
+          if (prevTimer) window.clearTimeout(prevTimer);
+
+          label.textContent = 'COPIED ✓';
+          btn.style.borderColor = '#10b981';
+          btn.style.color = '#10b981';
+
+          const timer = window.setTimeout(() => {
+            label.textContent = btn.dataset.defaultLabel || 'COPY';
+            btn.style.borderColor = '';
+            btn.style.color = '';
+            startCopyTimers.delete(btn);
+          }, 1800);
+          startCopyTimers.set(btn, timer);
         }
-      });
+      } catch (err) {
+        console.error('Clipboard copy failed:', err);
+      }
     });
   });
 </script>

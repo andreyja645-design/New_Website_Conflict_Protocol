@@ -4,6 +4,64 @@ import { COMMUNICATION_STYLES } from "../lib/communicationStyles";
 
 const cleanDashes = (value: string) => value.replace(/[\u2013\u2014]/g, "-");
 
+const recommendedByStyle: Record<string, { href: string; label: string; kind: string }[]> = {
+  unmovable: [
+    { href: "/techniques/grey-rock/", label: "Grey Rock", kind: "Technique" },
+    { href: "/techniques/broken-record/", label: "Broken Record", kind: "Technique" },
+    { href: "/situations/saying-no-without-jade/", label: "Saying no without overexplaining", kind: "Situation" }
+  ],
+  operative: [
+    { href: "/techniques/boundary/", label: "Boundary", kind: "Technique" },
+    { href: "/techniques/consequence-setting/", label: "Consequence Setting", kind: "Technique" },
+    { href: "/situations/boss-keeps-expanding-the-ask/", label: "Boss keeps expanding the ask", kind: "Situation" }
+  ],
+  diplomat: [
+    { href: "/techniques/validation/", label: "Validation", kind: "Technique" },
+    { href: "/techniques/labeling/", label: "Labeling", kind: "Technique" },
+    { href: "/situations/after-everything-ive-done/", label: "Your parent's guilt trip", kind: "Situation" }
+  ],
+  tactician: [
+    { href: "/techniques/reframe/", label: "Reframe", kind: "Technique" },
+    { href: "/techniques/aikido/", label: "Aikido", kind: "Technique" },
+    { href: "/situations/you-end-up-apologizing/", label: "When you end up apologizing", kind: "Situation" }
+  ],
+  improviser: [
+    { href: "/techniques/boundary/", label: "Boundary", kind: "Technique" },
+    { href: "/techniques/reframe/", label: "Reframe", kind: "Technique" },
+    { href: "/situations/you-froze-in-a-meeting/", label: "You froze in a meeting", kind: "Situation" }
+  ],
+  minimalist: [
+    { href: "/techniques/grey-rock/", label: "Grey Rock", kind: "Technique" },
+    { href: "/techniques/boundary/", label: "Boundary", kind: "Technique" },
+    { href: "/situations/silent-treatment-until-you-cave/", label: "Silent treatment until you give in", kind: "Situation" }
+  ],
+  "over-explainer": [
+    { href: "/situations/saying-no-without-jade/", label: "Saying no without overexplaining", kind: "Situation" },
+    { href: "/techniques/broken-record/", label: "Broken Record", kind: "Technique" },
+    { href: "/techniques/grey-rock/", label: "Grey Rock", kind: "Technique" }
+  ],
+  appeaser: [
+    { href: "/techniques/boundary/", label: "Boundary", kind: "Technique" },
+    { href: "/situations/after-everything-ive-done/", label: "Your parent's guilt trip", kind: "Situation" },
+    { href: "/situations/boss-keeps-expanding-the-ask/", label: "Boss keeps expanding the ask", kind: "Situation" }
+  ],
+  brawler: [
+    { href: "/techniques/fogging/", label: "Fogging", kind: "Technique" },
+    { href: "/techniques/aikido/", label: "Aikido", kind: "Technique" },
+    { href: "/situations/youre-too-sensitive/", label: "\"You're too sensitive\"", kind: "Situation" }
+  ],
+  troll: [
+    { href: "/techniques/grey-rock/", label: "Grey Rock", kind: "Technique" },
+    { href: "/techniques/i-statement/", label: "I-Statement", kind: "Technique" },
+    { href: "/situations/joke-at-your-expense/", label: "A friend jokes at your expense", kind: "Situation" }
+  ],
+  wildcard: [
+    { href: "/techniques/broken-record/", label: "Broken Record", kind: "Technique" },
+    { href: "/techniques/boundary/", label: "Boundary", kind: "Technique" },
+    { href: "/situations/you-froze-in-a-meeting/", label: "You froze in a meeting", kind: "Situation" }
+  ]
+};
+
 const styleResults = Object.fromEntries(
   COMMUNICATION_STYLES.map((style) => [
     style.id,
@@ -15,7 +73,8 @@ const styleResults = Object.fromEntries(
       categoryLabel: style.categoryLabel,
       detail: cleanDashes(style.detail),
       counterMeasure: cleanDashes(style.counterMeasure),
-      image: style.image
+      image: style.image,
+      recommended: recommendedByStyle[style.id] ?? []
     }
   ])
 );
@@ -256,11 +315,17 @@ const questions = [
             <p data-result-counter></p>
           </div>
 
+          <div class="recommended-reads">
+            <h3>RECOMMENDED NEXT READS</h3>
+            <ul class="recommended-list" data-result-recommendations></ul>
+          </div>
+
           <p class="result-evidence" data-result-evidence></p>
           <p class="secondary-read" data-secondary-read hidden>Also showed up: <strong data-secondary-style></strong></p>
 
           <div class="result-actions">
             <a class="primary-action" data-result-link href="/styles/unmovable/">OPEN FULL DOSSIER <span>→</span></a>
+            <button class="secondary-action" type="button" data-share-result>COPY RESULT LINK</button>
             <button class="secondary-action review-action" type="button" data-toggle-review aria-expanded="false" aria-controls="answer-review">REVIEW YOUR ANSWERS <span>↓</span></button>
             <button class="secondary-action" type="button" data-retake-quiz>RETAKE TEST</button>
           </div>
@@ -290,6 +355,7 @@ const questions = [
 <script>
   type QuizOption = { label: string; primary: string };
   type QuizQuestion = { prompt: string; context: string; options: QuizOption[] };
+  type RecommendedRead = { href: string; label: string; kind: string };
   type StyleResult = {
     id: string;
     label: string;
@@ -299,6 +365,7 @@ const questions = [
     detail: string;
     counterMeasure: string;
     image: string;
+    recommended: RecommendedRead[];
   };
 
   const questionsNode = document.querySelector<HTMLScriptElement>("#style-quiz-questions");
@@ -317,9 +384,28 @@ const questions = [
   const answerError = document.querySelector<HTMLElement>("[data-answer-error]");
   const backButton = document.querySelector<HTMLButtonElement>("[data-back-question]");
   const nextButton = document.querySelector<HTMLButtonElement>("[data-next-question]");
+  const shareButton = document.querySelector<HTMLButtonElement>("[data-share-result]");
+  const toggleReviewButton = document.querySelector<HTMLButtonElement>("[data-toggle-review]");
+  const retakeButton = document.querySelector<HTMLButtonElement>("[data-retake-quiz]");
+
+  function shuffleOptionsList(options: QuizOption[]): QuizOption[] {
+    const copy = [...options];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildShuffledOptions(): QuizOption[][] {
+    return quizQuestions.map((q) => shuffleOptionsList(q.options));
+  }
 
   let currentQuestion = 0;
   let answers: Array<number | null> = Array(quizQuestions.length).fill(null);
+  let shuffledOptions: QuizOption[][] = buildShuffledOptions();
+  let currentResultId = "unmovable";
+  let shareResetTimer: number | undefined;
 
   const constructiveIds = ["unmovable", "operative", "diplomat", "tactician"];
   const trapIds = ["over-explainer", "appeaser", "brawler", "troll", "wildcard"];
@@ -351,6 +437,7 @@ const questions = [
 
   function renderQuestion() {
     const question = quizQuestions[currentQuestion];
+    const options = shuffledOptions[currentQuestion] || question?.options || [];
     if (!question || !promptNode || !contextNode || !answerGrid || !numberNode || !backButton || !nextButton) return;
 
     numberNode.textContent = `QUESTION ${String(currentQuestion + 1).padStart(2, "0")} / ${quizQuestions.length}`;
@@ -360,7 +447,7 @@ const questions = [
     nextButton.innerHTML = currentQuestion === quizQuestions.length - 1 ? "REVEAL STYLE <span>→</span>" : "NEXT <span>→</span>";
     if (answerError) answerError.hidden = true;
 
-    answerGrid.innerHTML = question.options.map((option, index) => {
+    answerGrid.innerHTML = options.map((option, index) => {
       const checked = answers[currentQuestion] === index;
       return `
         <label class="answer-option ${checked ? "is-selected" : ""}">
@@ -395,7 +482,7 @@ const questions = [
     const scores = Object.fromEntries(styleOrder.map((id) => [id, 0])) as Record<string, number>;
     answers.forEach((optionIndex, questionIndex) => {
       if (optionIndex === null) return;
-      const id = quizQuestions[questionIndex]?.options[optionIndex]?.primary;
+      const id = shuffledOptions[questionIndex]?.[optionIndex]?.primary;
       if (id) scores[id] += 1;
     });
 
@@ -430,7 +517,7 @@ const questions = [
 
     list.innerHTML = quizQuestions.map((question, questionIndex) => {
       const optionIndex = answers[questionIndex];
-      const option = optionIndex === null ? null : question.options[optionIndex];
+      const option = optionIndex === null ? null : shuffledOptions[questionIndex]?.[optionIndex];
       const responseType = option ? moveLabels[option.primary] : "No answer recorded";
       return `
         <details class="answer-review-item">
@@ -458,14 +545,9 @@ const questions = [
     }).join("");
   }
 
-  function showResult() {
-    const { resultId, secondary, balancedResult, supportingStyles } = calculateResult();
-    const result = quizResults[resultId];
-    if (!result || !questionPanel || !resultPanel) return;
-
-    questionPanel.hidden = true;
-    resultPanel.hidden = false;
-    resultPanel.dataset.tone = result.category;
+  function populateResultFields(result: StyleResult) {
+    currentResultId = result.id;
+    resultPanel!.dataset.tone = result.category;
 
     const image = document.querySelector<HTMLImageElement>("[data-result-image]");
     const category = document.querySelector<HTMLElement>("[data-result-category]");
@@ -473,9 +555,7 @@ const questions = [
     const tagline = document.querySelector<HTMLElement>("[data-result-tagline]");
     const detail = document.querySelector<HTMLElement>("[data-result-detail]");
     const counter = document.querySelector<HTMLElement>("[data-result-counter]");
-    const evidence = document.querySelector<HTMLElement>("[data-result-evidence]");
-    const secondaryRead = document.querySelector<HTMLElement>("[data-secondary-read]");
-    const secondaryStyle = document.querySelector<HTMLElement>("[data-secondary-style]");
+    const recsList = document.querySelector<HTMLElement>("[data-result-recommendations]");
     const resultLink = document.querySelector<HTMLAnchorElement>("[data-result-link]");
 
     if (image) { image.src = result.image; image.alt = `${result.label} combat style artwork`; }
@@ -484,11 +564,49 @@ const questions = [
     if (tagline) tagline.textContent = result.tagline;
     if (detail) detail.textContent = result.detail;
     if (counter) counter.textContent = result.counterMeasure;
+    if (resultLink) resultLink.href = `/styles/${result.id}/`;
+    if (recsList) {
+      recsList.innerHTML = (result.recommended || []).map((rec) =>
+        `<li><a href="${rec.href}"><span>${rec.kind}</span><strong>${rec.label} →</strong></a></li>`
+      ).join("");
+    }
+  }
+
+  function showSharedResult(sharedId: string) {
+    const result = quizResults[sharedId];
+    if (!result || !intro || !questionPanel || !resultPanel) return;
+
+    intro.hidden = true;
+    questionPanel.hidden = true;
+    resultPanel.hidden = false;
+    populateResultFields(result);
+
+    const evidence = document.querySelector<HTMLElement>("[data-result-evidence]");
+    const secondaryRead = document.querySelector<HTMLElement>("[data-secondary-read]");
+    if (evidence) evidence.hidden = true;
+    if (secondaryRead) secondaryRead.hidden = true;
+    if (toggleReviewButton) toggleReviewButton.hidden = true;
+    if (retakeButton) retakeButton.textContent = "TAKE THE TEST YOURSELF";
+  }
+
+  function showResult() {
+    const { resultId, secondary, balancedResult, supportingStyles } = calculateResult();
+    const result = quizResults[resultId];
+    if (!result || !questionPanel || !resultPanel) return;
+
+    questionPanel.hidden = true;
+    resultPanel.hidden = false;
+    populateResultFields(result);
+
+    const evidence = document.querySelector<HTMLElement>("[data-result-evidence]");
+    const secondaryRead = document.querySelector<HTMLElement>("[data-secondary-read]");
+    const secondaryStyle = document.querySelector<HTMLElement>("[data-secondary-style]");
     const supportingAnswers = answers.filter((answer, index) =>
-      answer !== null && supportingStyles.includes(quizQuestions[index].options[answer].primary)
+      answer !== null && supportingStyles.includes(shuffledOptions[index][answer].primary)
     ).length;
 
     if (evidence) {
+      evidence.hidden = false;
       evidence.textContent = balancedResult
         ? `You used several constructive approaches across ${supportingAnswers} of ${quizQuestions.length} answers. That variety shaped your Improviser result.`
         : `${supportingAnswers} of your ${quizQuestions.length} answers matched this style.`;
@@ -500,17 +618,46 @@ const questions = [
         ? `${match.label} (${secondary.score} ${secondary.score === 1 ? "answer" : "answers"})`
         : "";
     }
-    if (resultLink) resultLink.href = `/styles/${result.id}/`;
+    if (toggleReviewButton) toggleReviewButton.hidden = false;
+    if (retakeButton) retakeButton.textContent = "RETAKE TEST";
     renderAnswerReview(supportingStyles);
 
     resultPanel.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
 
+  function clearSharedUrlParam() {
+    if (window.location.search.includes("result=")) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }
+
+  const initialSharedId = new URLSearchParams(window.location.search).get("result");
+  if (initialSharedId && quizResults[initialSharedId]) {
+    showSharedResult(initialSharedId);
+  }
+
   document.querySelector("[data-start-quiz]")?.addEventListener("click", () => {
     if (!intro || !questionPanel) return;
+    clearSharedUrlParam();
+    shuffledOptions = buildShuffledOptions();
     intro.hidden = true;
     questionPanel.hidden = false;
     renderQuestion();
+  });
+
+  shareButton?.addEventListener("click", async () => {
+    if (!navigator.clipboard) return;
+    const shareUrl = `${window.location.origin}/style-quiz/?result=${encodeURIComponent(currentResultId)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      window.clearTimeout(shareResetTimer);
+      shareButton.textContent = "LINK COPIED ✓";
+      shareResetTimer = window.setTimeout(() => {
+        shareButton.textContent = "COPY RESULT LINK";
+      }, 1800);
+    } catch (err) {
+      console.error("Failed to copy result link:", err);
+    }
   });
 
   questionPanel?.addEventListener("submit", (event) => {
@@ -543,15 +690,18 @@ const questions = [
   });
 
   document.querySelector("[data-retake-quiz]")?.addEventListener("click", () => {
+    clearSharedUrlParam();
     currentQuestion = 0;
     answers = Array(quizQuestions.length).fill(null);
+    shuffledOptions = buildShuffledOptions();
     const review = document.querySelector<HTMLElement>("[data-answer-review]");
-    const reviewButton = document.querySelector<HTMLButtonElement>("[data-toggle-review]");
     if (review) review.hidden = true;
-    if (reviewButton) {
-      reviewButton.setAttribute("aria-expanded", "false");
-      reviewButton.innerHTML = "REVIEW YOUR ANSWERS <span>↓</span>";
+    if (toggleReviewButton) {
+      toggleReviewButton.hidden = false;
+      toggleReviewButton.setAttribute("aria-expanded", "false");
+      toggleReviewButton.innerHTML = "REVIEW YOUR ANSWERS <span>↓</span>";
     }
+    if (retakeButton) retakeButton.textContent = "RETAKE TEST";
     if (resultPanel) resultPanel.hidden = true;
     if (intro) intro.hidden = false;
     intro?.scrollIntoView({ behavior: "auto", block: "center" });
@@ -992,8 +1142,59 @@ const questions = [
   .result-readout p,
   .next-move p { margin: 0; color: var(--text-soft); line-height: 1.6; }
 
+  .recommended-reads {
+    margin-top: 22px;
+  }
+
+  .recommended-reads h3 {
+    margin: 0 0 10px;
+    color: var(--emerald, #10b981);
+    font: 700 0.65rem/1 var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .recommended-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recommended-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.08);
+    text-decoration: none;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+
+  .recommended-list a:hover {
+    border-color: var(--emerald, #10b981);
+    background: rgba(16, 185, 129, 0.16);
+  }
+
+  .recommended-list span {
+    color: #6ee7b7;
+    font: 700 0.65rem/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .recommended-list strong {
+    color: #fff;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+
   .result-evidence {
-    margin: 0 0 8px;
+    margin: 18px 0 8px;
     color: var(--text-soft);
     line-height: 1.5;
   }

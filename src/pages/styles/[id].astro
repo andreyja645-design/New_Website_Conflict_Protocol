@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { COMMUNICATION_STYLES, type CommunicationStyle } from "../../lib/communicationStyles";
+import { breadcrumbSchema } from "../../lib/schema";
 
 export async function getStaticPaths() {
   return COMMUNICATION_STYLES.map((style, index) => {
@@ -29,6 +30,10 @@ const canonicalPath = `/styles/${style.id}/`;
   canonical={canonicalPath}
   image={style.image}
   imageAlt={`${style.label} - Signature Combat Archetype Artwork`}
+  jsonLd={breadcrumbSchema([
+    { name: "Styles", path: "/styles/" },
+    { name: style.label, path: canonicalPath }
+  ])}
   bodyClass="style-detail-page"
 >
   <div class="style-detail-shell shell">
@@ -60,7 +65,7 @@ const canonicalPath = `/styles/${style.id}/`;
     <!-- 2-Column Command Center Layout -->
     <div class="detail-grid">
       <!-- Left Column: Tactical Analysis & Mechanics -->
-      <main class="detail-main-col">
+      <div class="detail-main-col">
         <div class="archetype-hero-header">
           <div class="tactical-badge" style={`background: rgba(168, 85, 247, 0.14); border-color: ${style.badgeColor}; color: ${style.badgeColor};`}>
             <span class="badge-icon">⚡</span>
@@ -156,7 +161,7 @@ const canonicalPath = `/styles/${style.id}/`;
             <span class="adj-title">{nextStyle.label}</span>
           </a>
         </div>
-      </main>
+      </div>
 
       <!-- Right Column: Sticky Poster Artwork Frame -->
       <aside class="detail-sidebar-col">

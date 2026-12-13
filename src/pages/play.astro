@@ -165,9 +165,9 @@ const skillCards = [
           </div>
 
           <figure class="step-screen-side">
-            <a class="screenshot-hud-frame" href="/assets/play/step-1-crop.png" target="_blank" rel="noopener noreferrer" aria-label="Open step 1 screenshot in a new tab">
+            <a class="screenshot-hud-frame" href="/assets/play/step-1-crop.webp" target="_blank" rel="noopener noreferrer" aria-label="Open step 1 screenshot in a new tab">
               <img
-                src="/assets/play/step-1-crop.png"
+                src="/assets/play/step-1-crop.webp"
                 alt="In-game opponent dismisses the player's concern and turns criticism back on them"
                 class="screenshot-img"
                 loading="lazy"
@@ -191,9 +191,9 @@ const skillCards = [
           </div>
 
           <figure class="step-screen-side">
-            <a class="screenshot-hud-frame" href="/assets/play/step-2-crop.png" target="_blank" rel="noopener noreferrer" aria-label="Open step 2 screenshot in a new tab">
+            <a class="screenshot-hud-frame" href="/assets/play/step-2-crop.webp" target="_blank" rel="noopener noreferrer" aria-label="Open step 2 screenshot in a new tab">
               <img
-                src="/assets/play/step-2-crop.png"
+                src="/assets/play/step-2-crop.webp"
                 alt="In-game reply composer flagging a threat to end the friendship as escalating"
                 class="screenshot-img"
                 loading="lazy"
@@ -217,9 +217,9 @@ const skillCards = [
           </div>
 
           <figure class="step-screen-side">
-            <a class="screenshot-hud-frame" href="/assets/play/step-3-crop.png" target="_blank" rel="noopener noreferrer" aria-label="Open step 3 screenshot in a new tab">
+            <a class="screenshot-hud-frame" href="/assets/play/step-3-crop.webp" target="_blank" rel="noopener noreferrer" aria-label="Open step 3 screenshot in a new tab">
               <img
-                src="/assets/play/step-3-crop.png"
+                src="/assets/play/step-3-crop.webp"
                 alt="In-game turn evaluation showing the neutral rating and missed loyalty test feedback"
                 class="screenshot-img"
                 loading="lazy"
@@ -328,7 +328,7 @@ const skillCards = [
             <li>
               <span class="feat-bullet highlight-check">✔</span>
               <div>
-                <strong>Failure actually matters:</strong> Overexplain? <code class="delta-bad">FRAME ▼</code>. Defend? <code class="delta-bad">HEAT ▲</code>. Opponent exploits opening: <strong>BOUNDARY BROKEN</strong>.
+                <strong>Failure actually matters:</strong> Overexplain? <code class="delta-bad">COMPOSURE ▼</code>. Defend? <code class="delta-bad">HEAT ▲</code>. Opponent exploits opening: <strong>BOUNDARY BROKEN</strong>.
               </div>
             </li>
             <li>
@@ -373,7 +373,7 @@ const skillCards = [
             playsinline
             preload="none"
             class="trailer-video-element"
-            poster="/assets/play/step-1-move.webp"
+            poster="/assets/play/step-1-crop.webp"
           >
             <source src="/assets/play/trailer.mp4" type="video/mp4" />
             <track kind="subtitles" src="/assets/play/teaser-text.vtt" srclang="en" label="English on-screen text" />
@@ -411,7 +411,7 @@ const skillCards = [
           <span class="loop-arrow">➔</span>
           <div class="loop-step-chip chip-metric">
             <span class="loop-num">02</span>
-            <span class="loop-action delta-bad">FRAME ▼</span>
+            <span class="loop-action delta-bad">COMPOSURE ▼</span>
           </div>
           <span class="loop-arrow">➔</span>
           <div class="loop-step-chip chip-metric">
@@ -609,7 +609,8 @@ const skillCards = [
         </p>
         <p class="honest-subtext">
           If you are facing threats, physical danger, or domestic abuse, verbal counter-tactics are not the answer —
-          please reach out to local crisis and domestic safety resources.
+          please reach out to <a href="https://www.thehotline.org/" target="_blank" rel="noopener noreferrer">the National Domestic Violence Hotline</a> or
+          <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">Find A Helpline</a> for international support.
         </p>
       </div>
     </section>
@@ -617,7 +618,7 @@ const skillCards = [
     <!-- ============================================================ -->
     <!-- 8. FINAL CTA — REPEAT THE SAME BUTTON (NOTHING COMPETING)   -->
     <!-- ============================================================ -->
-    <section class="play-final-cta-section">
+    <section class="play-final-cta-section" id="practice-live">
       <div class="corner-reticle reticle-tl"></div>
       <div class="corner-reticle reticle-tr"></div>
       <div class="corner-reticle reticle-bl"></div>
@@ -1513,6 +1514,11 @@ const skillCards = [
     color: var(--muted);
     max-width: 640px;
     margin: 0;
+  }
+
+  .honest-subtext a {
+    color: var(--accent);
+    text-decoration: underline;
   }
 
   /* ============================================================ */
